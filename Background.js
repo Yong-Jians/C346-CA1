@@ -9,8 +9,8 @@ import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 
 const Background = () => {
     return (
-        <Image source={{uri : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQtgDr-V09wWdBFLdLYWKiKzaPwGBld0dzda4jfZ6lEYg&s=10"}}
-        style={{width:'100%',height:'110%',zIndex : 0,position : "absolute"}}/>
+        <Image source={{uri : "https://img.magnific.com/premium-vector/aesthetic-retro-small-black-white-checkerboard-gingham-checkers-plaid-checkered-wallpaper-perfect-postcard-wallpaper-backdrop-background-banner-your-design_565280-1061.jpg?semt=ais_hybrid&w=740&q=80"}}
+        style={{width:'100%',height:'110%',zIndex : 0,position : "absolute", opacity:0.2}}/>
     )
 }
 
