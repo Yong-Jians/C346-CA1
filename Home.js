@@ -7,7 +7,7 @@ import Background from "./Background";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Fontisto from '@expo/vector-icons/Fontisto';
 
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import tasks from './tasks';
 
 
@@ -114,6 +114,72 @@ const CardsComponent = ({tasksArray,navigation,TasksHandler}) => {
     )
 }
 
+const OverallCompletion = ({Tasks}) => {
+    const [complete, setComplete] = useState("")
+    const [incomplete, setIncomplete] = useState("")
+
+    function DisplayOverallCompletion() {
+        let completedTasks = 0;
+        let incompleteTasks = 0;
+
+        Tasks.map((sections)=> {
+            sections.data.map((task)=>{
+                if (task.finished === true) {
+                    completedTasks += 1
+                } else {
+                    incompleteTasks += 1;
+                }
+            })
+        })
+
+        setComplete(completedTasks)
+        setIncomplete(incompleteTasks)
+    }
+
+    useEffect(()=> {
+        DisplayOverallCompletion();
+    },[Tasks])
+
+    const percentage = Math.round(
+        complete / (complete + incomplete) * 100
+    ) || 0
+
+    return (
+        <View style={styles.OverallCompletionContainer}>
+
+            <Text style={styles.ProgressTitle}>
+                Overall Completion
+            </Text>
+
+            <Text style={styles.ProgressPercentage}>
+                {percentage === 100 ? "Everything Completed!" : `${percentage}%`}
+            </Text>
+
+            <View style={styles.ProgressBar}>
+                <View style={[
+                    styles.ProgressFill,
+                    { width: `${percentage}%` }
+                ]}/>
+            </View>
+
+            <View style={styles.StatsContainer}>
+
+                <View style={styles.CompletedStat}>
+                    <Text style={styles.StatNumber}>{complete}</Text>
+                    <Text style={styles.StatLabel}>Tasks Completed</Text>
+                </View>
+
+                <View style={styles.IncompleteStat}>
+                    <Text style={styles.StatNumber}>{incomplete}</Text>
+                    <Text style={styles.StatLabel}>Tasks Remaining</Text>
+                </View>
+
+            </View>
+
+        </View>
+    )
+}
+
 export default  function Home({navigation}){
 
     const [Tasks,setTasks] = useState([])
@@ -128,32 +194,22 @@ export default  function Home({navigation}){
         }
     }
 
-    LoadData()
 
-    function DisplayOverallCompletion() {
-        let completedTasks = 0;
-        let incompleteTasks = 0;
-        Tasks.map((sections)=> {
-            sections.data.map((task)=>{
-                if (task.finished === true){completedTasks += 1} else {incompleteTasks += 1;}
-            })
-        })
-
-        Alert.alert(`Completed Task : ${completedTasks} , Incomplete Tasks : ${incompleteTasks}`);
-    }
 
     async function WipeData() {
         await AsyncStorage.removeItem("tasks")
     }
 
+    useEffect(() => {
+        LoadData()
+    },[Tasks])
+
     return (
         <View style={styles.container}>
-            <Background/>
             <Logo/>
             <Button title={"Add Tasks"} onPress={() => {navigation.navigate("Add",{
                 TasksHandler:setTasks,datastring : JSON.stringify(Tasks)
             })} }/>
-            <Button title={"Check Task status:"} onPress={DisplayOverallCompletion}></Button>
             <Button title={"Wipe Data"}  onPress={() => {
                 Alert.alert(
                     'Delete Task',
@@ -179,6 +235,7 @@ export default  function Home({navigation}){
 
 
             <CardsComponent tasksArray={Tasks} navigation={navigation} TasksHandler={setTasks} />
+            <OverallCompletion Tasks={Tasks}/>
         </View>
     );
 }
@@ -187,14 +244,14 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: '#fff',
-        paddingTop : 40,
-        gap : 2
+        paddingTop : 30,
+        gap : 20,
     },
     cardContainer: {
         flex: 1,
         alignItems : "center",
         borderWidth : 2,
-        borderColor: "white",
+        borderColor: "grey",
         flexDirection : "row"
     },
     sectionHeader : {
@@ -219,6 +276,57 @@ const styles = StyleSheet.create({
         letterSpacing: -1
     },
     SearchBar : {
-        BorderWidth : 2,
-    }
+        borderWidth : 2,
+        borderRadius : 10,
+        backgroundColor: "white",
+    },
+    OverallCompletionContainer: {
+        backgroundColor: "#FFFFFF",
+        borderRadius: 16,
+        padding: 18,
+        marginVertical: 12,
+        gap: 12,
+        elevation: 3,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.08,
+        shadowRadius: 4,
+    },
+
+    ProgressTitle: {
+        fontSize: 16,
+        fontWeight: "700",
+        color: "#333333",
+    },
+
+    ProgressPercentage: {
+        fontSize: 28,
+        fontWeight: "800",
+        color: "#22A06B",
+    },
+
+    ProgressBar: {
+        height: 11,
+        width: "100%",
+        backgroundColor: "#E8EDEB",
+        borderRadius: 20,
+        overflow: "hidden",
+    },
+
+    ProgressFill: {
+        height: "100%",
+        backgroundColor: "#22A06B",
+        borderRadius: 20,
+    },
+
+    StatsContainer: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        marginTop: 2,
+    },
+
+    StatLabel: {
+        fontSize: 13,
+        color: "#777777",
+    },
 });
